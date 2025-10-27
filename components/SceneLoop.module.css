@@ -1,0 +1,244 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 1;
+  background: radial-gradient(circle at 30% 30%, rgba(155, 186, 220, 0.14), rgba(6, 16, 37, 0.95) 60%),
+    radial-gradient(circle at 70% 20%, rgba(38, 161, 189, 0.12), rgba(2, 6, 19, 0.9) 58%),
+    linear-gradient(160deg, rgba(6, 14, 26, 1), rgba(2, 8, 18, 0.92));
+  --timeline-progress: 0;
+  --focus-probe: 1;
+  --focus-hand: 0;
+  --hand-presence: 0;
+  --shoulder-presence: 0;
+  --wipe-amount: 0;
+  --wipe-return: 0;
+}
+
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)' opacity='0.26'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  opacity: 0.22;
+  animation: grainShift 12s steps(6) infinite;
+}
+
+@keyframes grainShift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  20% {
+    transform: translate3d(-4%, 2%, 0) scale(1.12) rotate(0.6deg);
+  }
+  40% {
+    transform: translate3d(3%, -3%, 0) scale(1.08) rotate(-0.4deg);
+  }
+  60% {
+    transform: translate3d(-2%, 4%, 0) scale(1.1) rotate(0.3deg);
+  }
+  80% {
+    transform: translate3d(2%, -2%, 0) scale(1.09) rotate(-0.2deg);
+  }
+}
+
+.backgroundGlow {
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(circle at 40% 25%, rgba(188, 232, 255, 0.06), transparent 55%),
+    radial-gradient(circle at 75% 35%, rgba(102, 184, 220, 0.08), transparent 65%);
+  mix-blend-mode: screen;
+  filter: blur(80px);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.probeLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: blur(calc(12px * (1 - var(--focus-probe))));
+  transform: scale(1.06);
+  transition: filter 150ms ease;
+}
+
+.probeShaft {
+  position: absolute;
+  width: 16px;
+  height: 360px;
+  background: linear-gradient(180deg, rgba(219, 234, 255, 0.88), rgba(123, 160, 194, 0.2));
+  border-radius: 10px;
+  transform: rotate(22deg) translate(-40px, 30px);
+  box-shadow: inset 0 0 14px rgba(23, 40, 66, 0.45), 0 0 28px rgba(190, 220, 255, 0.35);
+}
+
+.probeTipCore {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  transform: translate(-140px, -120px) rotate(15deg);
+  background: radial-gradient(circle at 30% 30%, rgba(230, 243, 255, 0.95), rgba(100, 140, 180, 0.2));
+  box-shadow: inset -6px -6px 12px rgba(12, 22, 40, 0.35), 0 0 45px rgba(205, 235, 255, 0.45);
+}
+
+.probeTipHighlight {
+  position: absolute;
+  width: 18px;
+  height: 52px;
+  border-radius: 50% 50% 45% 45%;
+  transform: translate(-156px, -167px) rotate(18deg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(177, 206, 235, 0.25));
+  box-shadow: 0 0 25px rgba(205, 232, 255, 0.55);
+}
+
+.glovePalm {
+  position: absolute;
+  width: 320px;
+  height: 240px;
+  border-radius: 55% 45% 50% 70% / 55% 75% 45% 60%;
+  transform: translate(80px, 130px) rotate(-14deg);
+  background: radial-gradient(circle at 30% 25%, rgba(163, 214, 220, 0.78), rgba(48, 110, 130, 0.55) 55%, rgba(28, 72, 92, 0.4));
+  box-shadow: inset -18px -24px 30px rgba(14, 38, 50, 0.45), inset 10px 14px 22px rgba(207, 236, 244, 0.32);
+  filter: blur(calc(10px * var(--focus-hand)));
+}
+
+.gloveFinger {
+  position: absolute;
+  width: 180px;
+  height: 140px;
+  border-radius: 60% 40% 55% 50% / 70% 45% 60% 55%;
+  transform: translate(170px, 60px) rotate(-25deg);
+  background: radial-gradient(circle at 40% 30%, rgba(178, 228, 236, 0.85), rgba(56, 122, 140, 0.55));
+  box-shadow: inset -12px -14px 24px rgba(20, 52, 65, 0.42), inset 4px 8px 14px rgba(225, 248, 255, 0.26);
+  filter: blur(calc(14px * var(--focus-hand)));
+}
+
+.transitionWipe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(110deg, rgba(170, 210, 230, calc(var(--wipe-amount) * 0.35)), rgba(17, 30, 45, 0)),
+    linear-gradient(290deg, rgba(4, 10, 20, calc(var(--wipe-return) * 0.88)), rgba(4, 12, 24, 0));
+  mix-blend-mode: screen;
+  opacity: calc(0.2 + var(--wipe-amount) * 0.6 + var(--wipe-return) * 0.7);
+  filter: blur(28px);
+  transform: translateX(calc((var(--wipe-amount) - var(--wipe-return)) * 14%));
+}
+
+.handLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(0.05 + var(--hand-presence) * 0.95);
+  filter: blur(calc(12px * (1 - var(--hand-presence)) + 10px));
+  transform: scale(calc(0.96 + var(--shoulder-presence) * 0.06)) translateY(calc(var(--shoulder-presence) * -6%));
+  transition: opacity 200ms ease;
+}
+
+.shoulderSilhouette {
+  position: absolute;
+  width: 160%;
+  height: 140%;
+  left: -30%;
+  bottom: -40%;
+  background: radial-gradient(circle at 35% 45%, rgba(90, 142, 160, 0.36), rgba(34, 68, 88, 0.75) 55%, rgba(10, 24, 38, 0.92));
+  border-radius: 60% 60% 45% 45%;
+  box-shadow: inset 0 -40px 90px rgba(2, 8, 16, 0.6);
+}
+
+.handSilhouette {
+  position: absolute;
+  width: 58%;
+  height: 45%;
+  right: -6%;
+  bottom: 18%;
+  background: radial-gradient(circle at 45% 20%, rgba(133, 182, 198, 0.55), rgba(42, 86, 104, 0.75));
+  border-radius: 55% 45% 60% 40% / 65% 55% 40% 45%;
+  box-shadow: inset -18px -24px 40px rgba(6, 18, 26, 0.65), inset 10px 12px 18px rgba(180, 218, 230, 0.26);
+}
+
+.fingerContact {
+  position: absolute;
+  width: 32%;
+  height: 20%;
+  right: 14%;
+  bottom: 42%;
+  border-radius: 55% 55% 40% 40% / 65% 65% 35% 35%;
+  background: radial-gradient(circle at 68% 32%, rgba(210, 238, 245, 0.75), rgba(96, 140, 154, 0.55));
+  box-shadow: inset -10px -12px 20px rgba(10, 26, 32, 0.62), 0 0 18px rgba(190, 238, 255, 0.25);
+  transform: translate(calc(var(--shoulder-presence) * -8%), calc(var(--shoulder-presence) * -6%));
+}
+
+.caption {
+  position: absolute;
+  bottom: 32px;
+  left: 32px;
+  font-size: clamp(18px, 2vw, 22px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(229, 242, 255, 0.82);
+  background: rgba(4, 12, 24, 0.42);
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(135, 196, 220, 0.24);
+  backdrop-filter: blur(9px);
+  pointer-events: none;
+}
+
+.startButton {
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  padding: 14px 36px;
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  border: 1px solid rgba(162, 215, 235, 0.32);
+  background: rgba(10, 22, 36, 0.72);
+  color: rgba(229, 242, 255, 0.88);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, color 160ms ease, opacity 160ms ease;
+  box-shadow: 0 12px 28px rgba(2, 12, 30, 0.45);
+}
+
+.startButton:hover:not(:disabled) {
+  transform: translate(-50%, -50%) scale(1.04);
+  background: rgba(18, 34, 54, 0.82);
+}
+
+.startButton:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+.wrapper :global(.sr-only) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

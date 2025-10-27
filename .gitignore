@@ -198,6 +198,26 @@ hugo_stats.json
 public/
 .deploy*/
 
+# ==== PROJECT-SPECIFIC INCLUSIONS ====
+!public/
+!public/audio/
+!public/audio/**
+!package.json
+!package-lock.json
+!tsconfig.json
+!.eslintrc.json
+!next-env.d.ts
+!app/
+!app/**
+!components/
+!components/**
+!lib/
+!lib/**
+!package.json
+!package-lock.json
+!tsconfig.json
+!.eslintrc.json
+
 # VuePress
 .vuepress/dist/
 .temp/
@@ -915,3 +935,18 @@ config/database.yml
 *.zip
 
 # ===== END =====
+
+# Ensure configuration assets for this experience are tracked
+!package.json
+!package-lock.json
+!tsconfig.json
+!.eslintrc.json
+!next-env.d.ts
+!app/
+!app/**
+!components/
+!components/**
+!lib/
+!lib/**
+!public/
+!public/**
